@@ -3,19 +3,337 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:,">
   <title>Staj Başvuru ve Defter Onay Takip Sistemi</title>
   <style>
-    body { font-family: Arial, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 16px; background: #f4f6f8; color: #1f2328; }
-    .card { background: #fff; border: 1px solid #d0d7de; border-radius: 8px; padding: 24px; }
-    h1 { margin-top: 0; font-size: 22px; }
-    .btn { display: inline-block; margin-top: 12px; padding: 10px 16px; background: #0969da; color: #fff; text-decoration: none; border-radius: 6px; }
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --text: #1f2328;
+      --muted: #57606a;
+      --primary: #0969da;
+      --ok: #1a7f37;
+      --warn: #9a6700;
+      --danger: #cf222e;
+      --border: #d0d7de;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px 16px;
+    }
+    .container { max-width: 960px; margin: 0 auto; }
+    .header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px 24px;
+      margin-bottom: 16px;
+    }
+    .header h1 { margin: 0 0 6px; font-size: 22px; }
+    .header p { margin: 0; color: var(--muted); font-size: 14px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .tab {
+      padding: 10px 16px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .card h2 { margin: 0 0 14px; font-size: 17px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+    }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    textarea { resize: vertical; min-height: 70px; }
+    .btn {
+      margin-top: 12px;
+      padding: 9px 16px;
+      border: none;
+      border-radius: 6px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-sm {
+      padding: 5px 9px;
+      font-size: 12px;
+      margin: 0 2px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      color: #fff;
+    }
+    .btn-ok { background: var(--ok); }
+    .btn-warn { background: var(--warn); }
+    .btn-del { background: var(--danger); }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    th { color: var(--muted); font-size: 12px; text-transform: uppercase; }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .beklemede { background: #fff8c5; color: var(--warn); }
+    .onaylandi { background: #dafbe1; color: var(--ok); }
+    .reddedildi, .revize { background: #ffebe9; color: var(--danger); }
+    .hidden { display: none; }
+    .empty { color: var(--muted); font-size: 14px; padding: 12px 0; }
+    .table-wrap { overflow-x: auto; }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>Staj Başvuru ve Defter Onay Takip Sistemi</h1>
-    <p>Bu proje PHP + MySQL tabanlıdır. GitHub Pages yalnızca statik HTML/CSS/JS yayınlar; tam sistem için XAMPP veya PHP destekli bir hosting gerekir.</p>
-    <a class="btn" href="./index.php">PHP Giriş (Yerel/Hosting)</a>
+  <div class="container">
+    <div class="header">
+      <h1>Staj Başvuru ve Defter Onay Takip Sistemi</h1>
+      <p>GitHub Pages üzerinde çalışan istemci taraflı sürüm (veriler tarayıcınızda saklanır).</p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('basvuru')">Başvuru ve Randevu</button>
+      <button class="tab" onclick="showTab('defter')">Defter Onay Takibi</button>
+    </div>
+
+    <!-- BAŞVURU SEKME -->
+    <div id="tab-basvuru">
+      <div class="card">
+        <h2>Yeni Staj Başvurusu Ekle</h2>
+        <form id="basvuruForm">
+          <div class="grid">
+            <div>
+              <label for="ogrNo">Öğrenci No</label>
+              <input id="ogrNo" required placeholder="Örn: 20251234">
+            </div>
+            <div>
+              <label for="adSoyad">Ad Soyad</label>
+              <input id="adSoyad" required placeholder="Örn: Ahmet Yılmaz">
+            </div>
+            <div>
+              <label for="isletme">İşletme Adı</label>
+              <input id="isletme" required placeholder="Örn: ABC Yazılım">
+            </div>
+            <div>
+              <label for="tarih">Randevu Tarihi</label>
+              <input id="tarih" type="date" required>
+            </div>
+          </div>
+          <button class="btn" type="submit">Başvuruyu Kaydet</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Başvuru Listesi</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Öğrenci No</th>
+                <th>Ad Soyad</th>
+                <th>İşletme</th>
+                <th>Randevu</th>
+                <th>Durum</th>
+                <th>İşlem</th>
+              </tr>
+            </thead>
+            <tbody id="basvuruBody"></tbody>
+          </table>
+          <div id="basvuruEmpty" class="empty hidden">Henüz başvuru eklenmedi.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DEFTER SEKME -->
+    <div id="tab-defter" class="hidden">
+      <div class="card">
+        <h2>Defter Günü / Onay Kaydı Ekle</h2>
+        <form id="defterForm">
+          <div class="grid">
+            <div>
+              <label for="defterOgr">Öğrenci Seç</label>
+              <input id="defterOgr" required placeholder="Ad Soyad veya Öğrenci No">
+            </div>
+            <div>
+              <label for="gunNo">Gün No</label>
+              <input id="gunNo" type="number" min="1" max="30" required placeholder="1 - 30">
+            </div>
+          </div>
+          <div style="margin-top: 12px;">
+            <label for="ozet">Yapılan Çalışma Özeti</label>
+            <textarea id="ozet" required placeholder="O gün yapılan çalışmayı kısaca yazın..."></textarea>
+          </div>
+          <button class="btn" type="submit">Defter Kaydını Ekle</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Defter Onay Listesi</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Öğrenci</th>
+                <th>Gün</th>
+                <th>Özet</th>
+                <th>Durum</th>
+                <th>İşlem</th>
+              </tr>
+            </thead>
+            <tbody id="defterBody"></tbody>
+          </table>
+          <div id="defterEmpty" class="empty hidden">Henüz defter kaydı eklenmedi.</div>
+        </div>
+      </div>
+    </div>
   </div>
+
+  <script>
+    const KEY_BASVURU = 'staj_basvurular_v1';
+    const KEY_DEFTER = 'staj_defterler_v1';
+
+    let basvurular = JSON.parse(localStorage.getItem(KEY_BASVURU) || '[]');
+    let defterler = JSON.parse(localStorage.getItem(KEY_DEFTER) || '[]');
+
+    function save() {
+      localStorage.setItem(KEY_BASVURU, JSON.stringify(basvurular));
+      localStorage.setItem(KEY_DEFTER, JSON.stringify(defterler));
+    }
+
+    function showTab(name) {
+      document.getElementById('tab-basvuru').classList.toggle('hidden', name !== 'basvuru');
+      document.getElementById('tab-defter').classList.toggle('hidden', name !== 'defter');
+      const tabs = document.querySelectorAll('.tab');
+      tabs[0].classList.toggle('active', name === 'basvuru');
+      tabs[1].classList.toggle('active', name === 'defter');
+    }
+
+    function durumLabel(d) {
+      if (d === 'onaylandi') return 'Onaylandı';
+      if (d === 'reddedildi') return 'Reddedildi';
+      if (d === 'revize') return 'Revize';
+      return 'Beklemede';
+    }
+
+    function renderBasvurular() {
+      const body = document.getElementById('basvuruBody');
+      const empty = document.getElementById('basvuruEmpty');
+      body.innerHTML = '';
+      empty.classList.toggle('hidden', basvurular.length > 0);
+      basvurular.forEach((b, i) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${escapeHtml(b.ogrNo)}</td>
+          <td>${escapeHtml(b.adSoyad)}</td>
+          <td>${escapeHtml(b.isletme)}</td>
+          <td>${escapeHtml(b.tarih)}</td>
+          <td><span class="badge ${b.durum}">${durumLabel(b.durum)}</span></td>
+          <td>
+            <button class="btn-sm btn-ok" onclick="setBasvuruDurum(${i}, 'onaylandi')">Onayla</button>
+            <button class="btn-sm btn-warn" onclick="setBasvuruDurum(${i}, 'beklemede')">Beklet</button>
+            <button class="btn-sm btn-del" onclick="silBasvuru(${i})">Sil</button>
+          </td>
+        `;
+        body.appendChild(tr);
+      });
+    }
+
+    function renderDefterler() {
+      const body = document.getElementById('defterBody');
+      const empty = document.getElementById('defterEmpty');
+      body.innerHTML = '';
+      empty.classList.toggle('hidden', defterler.length > 0);
+      defterler.forEach((d, i) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${escapeHtml(d.ogr)}</td>
+          <td>${escapeHtml(String(d.gunNo))}. Gün</td>
+          <td>${escapeHtml(d.ozet)}</td>
+          <td><span class="badge ${d.durum}">${durumLabel(d.durum)}</span></td>
+          <td>
+            <button class="btn-sm btn-ok" onclick="setDefterDurum(${i}, 'onaylandi')">Onayla</button>
+            <button class="btn-sm btn-warn" onclick="setDefterDurum(${i}, 'revize')">Revize</button>
+            <button class="btn-sm btn-del" onclick="silDefter(${i})">Sil</button>
+          </td>
+        `;
+        body.appendChild(tr);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    document.getElementById('basvuruForm').addEventListener('submit', e => {
+      e.preventDefault();
+      basvurular.unshift({
+        ogrNo: document.getElementById('ogrNo').value.trim(),
+        adSoyad: document.getElementById('adSoyad').value.trim(),
+        isletme: document.getElementById('isletme').value.trim(),
+        tarih: document.getElementById('tarih').value,
+        durum: 'beklemede'
+      });
+      save();
+      renderBasvurular();
+      e.target.reset();
+    });
+
+    document.getElementById('defterForm').addEventListener('submit', e => {
+      e.preventDefault();
+      defterler.unshift({
+        ogr: document.getElementById('defterOgr').value.trim(),
+        gunNo: document.getElementById('gunNo').value,
+        ozet: document.getElementById('ozet').value.trim(),
+        durum: 'beklemede'
+      });
+      save();
+      renderDefterler();
+      e.target.reset();
+    });
+
+    function setBasvuruDurum(i, durum) { basvurular[i].durum = durum; save(); renderBasvurular(); }
+    function silBasvuru(i) { basvurular.splice(i, 1); save(); renderBasvurular(); }
+    function setDefterDurum(i, durum) { defterler[i].durum = durum; save(); renderDefterler(); }
+    function silDefter(i) { defterler.splice(i, 1); save(); renderDefterler(); }
+
+    renderBasvurular();
+    renderDefterler();
+  </script>
 </body>
 </html>
